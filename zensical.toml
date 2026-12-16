@@ -1,0 +1,57 @@
+# Website for the module manuals in docs/. Build locally:
+#   pip install -r tools/requirements.txt && zensical serve
+# Published to GitHub Pages by .github/workflows/manuals.yml.
+
+[project]
+site_name = "Buchla 200e Community Firmware Manuals"
+site_description = "User manuals for Buchla 200e modules running community firmware"
+site_url = "https://auxren.github.io/Buchla_200e_Manuals/"
+repo_url = "https://github.com/auxren/Buchla_200e_Manuals"
+repo_name = "Buchla_200e_Manuals"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+use_directory_urls = true
+# The module template is for contributors, not readers.
+exclude_docs = """
+_template/
+"""
+extra_css = ["assets/extra.css"]
+
+[project.theme]
+language = "en"
+features = [
+  "navigation.indexes",     # a module's README.md is its section's landing page
+  "navigation.sections",
+  "navigation.path",
+  "navigation.top",
+  "navigation.footer",
+  "navigation.instant",
+  "search.highlight",
+  "content.action.edit",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "blue grey"
+accent = "deep orange"
+toggle.icon = "lucide/moon"
+toggle.name = "Dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "blue grey"
+accent = "deep orange"
+toggle.icon = "lucide/sun"
+toggle.name = "Light mode"
+
+[project.markdown_extensions]
+admonition = {}
+github-callouts = {}        # GitHub "> [!NOTE]" alerts -> admonitions (package markdown-callouts)
+attr_list = {}
+tables = {}
+toc.permalink = true
+pymdownx.superfences = {}

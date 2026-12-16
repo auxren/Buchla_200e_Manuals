@@ -1,0 +1,65 @@
+# Builds the module manuals (docs/) into a website and one PDF per module.
+# Pull requests: build only, with strict link checking.
+# Pushes to main, the weekly run and manual runs: build and publish to GitHub Pages
+# (PDFs at <site>/pdf/<module>-manual.pdf).
+# Every run also checks each manual against the newest community build in the
+# Buchla_Community_FW_Releases catalog and leaves a warning when a manual is behind.
+name: Manuals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays: catches new firmware releases even when the manuals are untouched
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manuals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - uses: pandoc/actions/setup@v1
+        with:
+          version: "3.10"   # keep in step with the pandoc used locally
+      - run: pip install -r tools/requirements.txt
+      - name: Check manuals against the newest firmware
+        run: python tools/check_firmware_current.py
+      - name: Build website
+        run: zensical build --clean --strict
+      - name: Build PDFs
+        run: python tools/build_manual.py --out site/pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual-pdfs
+          path: site/pdf/*.pdf
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
